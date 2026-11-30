@@ -1,0 +1,536 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Неон Лав MVP</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: paper workbench — phone simulator on the left, control journal on the right; tabs route by hash */
+:root{
+  --paper:#F6EFEA; --panel:#FFFBF8; --ink:#1E1719; --muted:#6F6266; --line:#E2D4CC;
+  --neon:#E0306F; --neon-soft:rgba(224,48,111,.10); --ai:#3550C8; --ai-soft:rgba(53,80,200,.10);
+  --mod:#9A5B12; --mod-soft:rgba(154,91,18,.12); --good:#1E7F52; --warn:#B4541A; --lock:#8B7F83;
+  --phone:#FFFFFF; --shadow:0 18px 40px -24px rgba(60,20,35,.35);
+  --f-display:"Playfair Display", Georgia, "Times New Roman", serif;
+  --f-body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#151013; --panel:#1D171A; --ink:#F4E9ED; --muted:#AA9CA1; --line:#3A2E33;
+  --neon:#FF5A9E; --neon-soft:rgba(255,90,158,.14); --ai:#8CA0FF; --ai-soft:rgba(140,160,255,.14);
+  --mod:#E0A458; --mod-soft:rgba(224,164,88,.14); --good:#5BC98F; --warn:#F09A5E; --lock:#7D7276;
+  --phone:#211A1D; --shadow:0 18px 40px -24px rgba(0,0,0,.7); color-scheme:dark }}
+:root[data-theme="dark"]{
+  --paper:#151013; --panel:#1D171A; --ink:#F4E9ED; --muted:#AA9CA1; --line:#3A2E33;
+  --neon:#FF5A9E; --neon-soft:rgba(255,90,158,.14); --ai:#8CA0FF; --ai-soft:rgba(140,160,255,.14);
+  --mod:#E0A458; --mod-soft:rgba(224,164,88,.14); --good:#5BC98F; --warn:#F09A5E; --lock:#7D7276;
+  --phone:#211A1D; --shadow:0 18px 40px -24px rgba(0,0,0,.7); color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 24px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand h1{font-family:var(--f-display);font-weight:700;font-size:clamp(30px,4.4vw,46px);line-height:1.02;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.brand h1 .glow{color:var(--neon);text-shadow:0 0 18px var(--neon-soft)}
+.brand p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+nav.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+nav.tabs a{font-weight:600;font-size:14px;color:var(--muted);text-decoration:none;padding:8px 16px;border-radius:999px;white-space:nowrap}
+nav.tabs a[aria-current="page"]{background:var(--ink);color:var(--paper)}
+nav.tabs a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:16px 0 0;font-size:13px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:11px;font-weight:600;letter-spacing:.03em;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.h{background:var(--neon-soft);color:var(--neon)}
+.chip.a{background:var(--ai-soft);color:var(--ai)}
+.chip.m{background:var(--mod-soft);color:var(--mod)}
+.chip.l{border:1px solid var(--line);color:var(--muted)}
+section.view{margin-top:24px}
+/* scenario */
+.stage{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.phone{background:var(--phone);border:1px solid var(--line);border-radius:34px;box-shadow:var(--shadow);padding:14px;max-width:400px;width:100%;margin:0 auto}
+.phone-top{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 10px;border-bottom:1px solid var(--line)}
+.phone-top b{font-family:var(--f-display);font-size:19px}
+.steps{display:flex;gap:4px;padding:10px 6px 4px}
+.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.steps i.done{background:var(--ink)}
+.steps i.cur{background:var(--neon)}
+.feed{height:520px;overflow-y:auto;padding:10px 4px 6px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){.feed{scroll-behavior:auto}}
+.msg{border-radius:16px;padding:10px 12px;font-size:14px;border:1px solid var(--line);background:var(--panel)}
+.msg .who{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.msg .who span.name{font-weight:700;font-size:13px}
+.msg.ai{border-color:transparent;background:var(--ai-soft)}
+.msg.human{border-color:transparent;background:var(--neon-soft)}
+.msg.mod{border-color:transparent;background:var(--mod-soft)}
+.msg.sys{background:transparent;border-style:dashed;color:var(--muted);font-size:13px;text-align:center}
+.msg.cancel{opacity:.6}
+.msg.cancel .body{text-decoration:line-through}
+.msg ul{margin:6px 0 0;padding-left:18px}
+.undo{font:600 12px var(--f-body);color:var(--ai);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.card{border:1.5px solid var(--ink);border-radius:18px;padding:12px;background:var(--panel)}
+.card.ai{border-color:var(--ai)}
+.card.mod{border-color:var(--mod)}
+.card h4{margin:0 0 4px;font-size:15px}
+.card p{margin:0 0 10px;font-size:14px;color:var(--muted)}
+.card .proposal{background:var(--ai-soft);border-radius:12px;padding:10px;font-size:14px;margin-bottom:10px;color:var(--ink)}
+.contract{font-family:var(--f-mono);font-size:12px;line-height:1.6}
+.contract b{font-family:var(--f-body)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.b{font:600 14px var(--f-body);border-radius:12px;padding:9px 14px;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper)}
+.b.alt{background:transparent;color:var(--ink)}
+button.b.ai{background:var(--ai);border-color:var(--ai);color:#fff}
+button.b.neon{background:var(--neon);border-color:var(--neon);color:#fff}
+button.b.ghost{background:transparent;border-color:var(--line);color:var(--muted)}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+.cand{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;font:500 14px var(--f-body);border:1px solid var(--line);background:var(--phone);color:var(--ink);border-radius:12px;padding:9px 12px;cursor:pointer}
+.cand:hover{border-color:var(--neon)}
+.cand small{display:block;color:var(--muted);font-size:12px}
+.score{font-family:var(--f-mono);font-weight:600;color:var(--ai)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:12px;font-size:13px;color:var(--muted);justify-content:center}
+.toolbar label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+/* journal */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;min-width:0}
+.panel h2{font-family:var(--f-display);font-size:26px;margin:0 0 4px;font-weight:700}
+.counters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.counter{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.counter b{display:block;font-family:var(--f-display);font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.counter span{font-size:12.5px;color:var(--muted)}
+.counter.h b{color:var(--neon)} .counter.a b{color:var(--ai)}
+.why{border-radius:14px;padding:12px 14px;background:var(--paper);border:1px solid var(--line);margin-bottom:14px}
+.why .t{font-weight:700;margin:4px 0 2px}
+.why p{margin:0;font-size:14px;color:var(--muted)}
+.log{list-style:none;margin:0;padding:0;max-height:330px;overflow-y:auto;border-top:1px solid var(--line)}
+.log li{display:grid;grid-template-columns:28px 92px minmax(0,1fr);gap:8px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.log li .n{font-family:var(--f-mono);font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.log li em{font-style:normal;color:var(--muted);font-size:12px;display:block}
+.log .empty{display:block;color:var(--muted);padding:14px 0}
+/* matrix */
+.mx-head{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:600 13px var(--f-body);padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.presets button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.bar{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin:6px 0 4px}
+.bar div{display:flex;align-items:center;justify-content:center;font:600 12px var(--f-mono);color:#fff;min-width:0;transition:flex-grow .3s}
+@media (prefers-reduced-motion:reduce){.bar div{transition:none}}
+.bar .l0{background:var(--ai)} .bar .l1{background:color-mix(in srgb,var(--ai) 60%,var(--neon))}
+.bar .l2{background:color-mix(in srgb,var(--neon) 55%,var(--ai))} .bar .l3{background:var(--neon)}
+.barkey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--muted)}
+.barkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+table.mx{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+table.mx th{font-family:var(--f-mono);font-weight:600;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+table.mx td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+table.mx tr:last-child td{border-bottom:0}
+table.mx td.fn b{display:block}
+table.mx td.fn small{color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:600 12px var(--f-body);padding:6px 9px;border:0;border-right:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"].v0,.seg button[aria-pressed="true"].v1{background:var(--ai);color:#fff}
+.seg button[aria-pressed="true"].v2{background:color-mix(in srgb,var(--neon) 55%,var(--ai));color:#fff}
+.seg button[aria-pressed="true"].v3{background:var(--neon);color:#fff}
+.seg button:disabled{cursor:not-allowed;color:var(--lock);background:repeating-linear-gradient(135deg,transparent 0 5px,var(--line) 5px 6px)}
+.reason{font-size:12.5px;color:var(--muted)}
+.lock{font-family:var(--f-mono);font-size:11px;color:var(--lock)}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+/* flower */
+.fl{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media (max-width:860px){.fl{grid-template-columns:minmax(0,1fr)}}
+.flower-box{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:12px}
+.flower-box svg{width:100%;height:auto;display:block}
+.stats{display:grid;gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.stat .big{font-family:var(--f-display);font-size:40px;font-weight:700;line-height:1;color:var(--neon);font-variant-numeric:tabular-nums}
+.gifts{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+.gifts li{padding:6px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.gifts li span{color:var(--muted)}
+.toast{margin-top:10px;font-size:13.5px;border-radius:12px;padding:10px 12px;background:var(--ai-soft)}
+footer{margin-top:36px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="eyebrow">Прототип MVP · уровень 1 «Новичок»</div>
+      <h1>Неон <span class="glow">Лав</span></h1>
+      <p>Модель распределения контроля: что делает ИИ-помощник ПИПП, а что решают люди. Пройдите сценарий дарения лепестка или поменяйте уровни автономии в матрице.</p>
+    </div>
+    <nav class="tabs" aria-label="Разделы прототипа">
+      <a href="#scenario" data-view="scenario">Сценарий</a>
+      <a href="#matrix" data-view="matrix">Матрица</a>
+      <a href="#flower" data-view="flower">Цветок</a>
+    </nav>
+  </header>
+  <div class="legend">
+    <span><span class="chip h">Человек</span> решает и подписывает</span>
+    <span><span class="chip a">ИИ · ПИПП</span> готовит, подбирает, проверяет</span>
+    <span><span class="chip m">Модератор</span> решает споры и флаги</span>
+  </div>
+
+  <section class="view" id="v-scenario">
+    <div class="stage">
+      <div>
+        <div class="phone">
+          <div class="phone-top"><b>Неон Лав</b><span class="eyebrow" id="stepLabel">шаг 1 из 11</span></div>
+          <div class="steps" id="steps"></div>
+          <div class="feed" id="feed" aria-live="polite"></div>
+        </div>
+        <div class="toolbar">
+          <label><input type="checkbox" id="fraud"> Смоделировать подозрение на накрутку</label>
+          <button class="b ghost" id="restart" type="button">Начать заново</button>
+        </div>
+      </div>
+      <aside class="panel">
+        <div class="eyebrow">Журнал контроля</div>
+        <h2>Кто что решил</h2>
+        <div class="counters">
+          <div class="counter h"><b id="cH">0</b><span>решений людей</span></div>
+          <div class="counter a"><b id="cA">0</b><span>действий ИИ</span></div>
+          <div class="counter"><b id="cU">0</b><span>отмен ИИ людьми</span></div>
+        </div>
+        <div class="why" id="why"></div>
+        <ol class="log" id="log"></ol>
+      </aside>
+    </div>
+  </section>
+
+  <section class="view" id="v-matrix" hidden>
+    <div class="mx-head">
+      <div>
+        <div class="eyebrow">Матрица ответственности · 18 функций</div>
+        <div class="barkey" style="margin-top:6px">
+          <span><i style="background:var(--ai)"></i>ИИ сам</span>
+          <span><i style="background:color-mix(in srgb,var(--ai) 60%,var(--neon))"></i>ИИ делает, человек может отменить</span>
+          <span><i style="background:color-mix(in srgb,var(--neon) 55%,var(--ai))"></i>ИИ предлагает, человек решает</span>
+          <span><i style="background:var(--neon)"></i>Только человек</span>
+        </div>
+      </div>
+      <div class="presets" id="presets" role="group" aria-label="Готовые режимы">
+        <button type="button" data-p="cautious">Осторожно</button>
+        <button type="button" data-p="balanced">Сбалансированно</button>
+        <button type="button" data-p="bold">Смело</button>
+      </div>
+    </div>
+    <div class="bar" id="bar" aria-label="Распределение функций по уровням"></div>
+    <p class="note" style="margin:0 0 14px">Заштрихованные варианты недоступны: функция затрагивает другого человека, создаёт обязательство или меняет репутацию. Изменения сразу применяются к сценарию.</p>
+    <div class="tablewrap">
+      <table class="mx">
+        <thead><tr><th>Функция</th><th>Кто решает</th><th>Почему такой предел</th></tr></thead>
+        <tbody id="mxBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="view" id="v-flower" hidden>
+    <div class="fl">
+      <div class="flower-box"><svg id="flowerSvg" viewBox="0 0 520 520" role="img" aria-label="Цветок Ани: восемь областей развития"></svg></div>
+      <div class="stats">
+        <div class="stat">
+          <div class="eyebrow">Аня · дизайнер · Новичок</div>
+          <div style="display:flex;align-items:baseline;gap:10px;margin-top:6px"><span class="big" id="nvAnya">120</span><span>Нейро Веры</span></div>
+          <p class="note" style="margin:6px 0 0">Начисляет ИИ по формуле, которую утверждает команда, — только после взаимного подтверждения дара.</p>
+        </div>
+        <div class="stat">
+          <div class="eyebrow">Оценка областей</div>
+          <p style="margin:6px 0 10px;font-size:14px">ИИ пересчитывает проценты по активности. Уровень этой функции сейчас: <b id="fn3level"></b>.</p>
+          <button class="b alt" id="recalc" type="button">Пересчитать по активности</button>
+          <div id="recalcOut"></div>
+        </div>
+        <div class="stat">
+          <div class="eyebrow">Лицо — входящие дары</div>
+          <ul class="gifts" id="giftsIn"></ul>
+          <div class="eyebrow" style="margin-top:14px">Облик — исходящие дары</div>
+          <ul class="gifts" id="giftsOut"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Пример с вымышленными участниками. Деньги, жильё и блокчейн в MVP не входят — проверяем механику дарения и доверия.</footer>
+</div>
+
+<script>
+(function(){
+const LV = ['ИИ сам','ИИ делает, человек может отменить','ИИ предлагает, человек решает','Только человек'];
+const LVs = ['ИИ сам','ИИ + отмена','ИИ предлагает','Человек'];
+// fns: id, name, ai, human, def (balanced), cautious, min (most autonomy allowed), reason
+const FN = [
+ {k:'profile', n:'Профиль и «Точка О»', ai:'Интервью в чате, черновик профиля', h:'Правит и публикует', def:2, c:2, min:1, r:'Касается только самого игрока и обратимо — отмена допустима.'},
+ {k:'goal', n:'«Желанная цель»', ai:'Задаёт вопросы, предлагает формулировку', h:'Выбирает и меняет цель', def:2, c:2, min:1, r:'Личное и обратимое.'},
+ {k:'score', n:'Оценка 8 областей цветка', ai:'Считает % по активности', h:'Видит расчёт, может оспорить', def:1, c:2, min:0, r:'Видна только игроку, легко пересчитать.'},
+ {k:'match', n:'Подбор людей и лепестков (Оракул)', ai:'Ранжирует совпадения и объясняет почему', h:'Выбирает, кому предложить', def:2, c:2, min:0, r:'Это только список; выбор партнёра всё равно за человеком.'},
+ {k:'content', n:'Текст запроса и описание лепестка', ai:'Переписывает текст понятнее', h:'Редактирует и публикует', def:2, c:2, min:1, r:'Публикация остаётся за человеком.'},
+ {k:'draft', n:'Черновик договора лепестка', ai:'Заполняет: что, кому, срок, условия', h:'Обе стороны подписывают', def:2, c:2, min:2, r:'Затрагивает другого человека — не выше «ИИ предлагает».'},
+ {k:'commit', n:'Подписание и принятие обязательства', ai:'Не участвует', h:'Нажимает «Подписать» / «Принять»', def:3, c:3, min:3, r:'Создаёт обязательство. Красная линия.'},
+ {k:'remind', n:'Напоминания о сроках', ai:'Шлёт напоминания', h:'Переносит срок по согласию сторон', def:0, c:0, min:0, r:'Ничего не меняет и не стоит ресурсов.'},
+ {k:'precheck', n:'Предпроверка пруфа', ai:'Проверяет даты, соответствие, дубли', h:'Получатель подтверждает исполнение', def:2, c:2, min:1, r:'Итог всё равно подтверждает получатель.'},
+ {k:'trust', n:'Начисление Нейро Веры', ai:'Считает по формуле после подтверждения', h:'Команда утверждает формулу', def:0, c:1, min:0, r:'Решение уже принято людьми; ИИ лишь применяет утверждённую формулу.'},
+ {k:'levelup', n:'Повышение уровня', ai:'Проверяет пороги, открывает функции', h:'Не участвует', def:0, c:0, min:0, r:'Детерминированное правило.'},
+ {k:'quest', n:'Следующий шаг квеста', ai:'Предлагает 3–5 шагов к цели', h:'Принимает, меняет, пропускает', def:2, c:2, min:1, r:'Личное и обратимое.'},
+ {k:'next', n:'Передача дара дальше', ai:'Предлагает, кому и что подарить', h:'Решает сам', def:2, c:2, min:2, r:'Затрагивает ресурсы игрока и другого человека.'},
+ {k:'filter', n:'Фильтр контента', ai:'Скрывает явный спам до проверки', h:'Модератор возвращает или удаляет', def:1, c:2, min:1, r:'Скрыть можно сразу, удалить — только человек.'},
+ {k:'fraud', n:'Антифрод (кольца даров)', ai:'Находит подозрительные схемы, ставит флаг', h:'Модератор снимает флаг или замораживает', def:2, c:2, min:2, r:'Влияет на репутацию — решает модератор.'},
+ {k:'dispute', n:'Споры и арбитраж', ai:'Собирает хронологию, без рекомендации', h:'Арбитр выносит решение', def:3, c:3, min:3, r:'Решение о чужой репутации. Красная линия.'},
+ {k:'ban', n:'Блокировка аккаунта', ai:'Не участвует', h:'Модератор, с причиной', def:3, c:3, min:3, r:'Необратимо для человека. Красная линия.'},
+ {k:'rules', n:'Правила, формула, категории', ai:'Анализирует метрики, готовит отчёт', h:'Команда, позже — голосование', def:3, c:3, min:3, r:'Меняет игру для всех. Красная линия.'}
+];
+const idx = Object.fromEntries(FN.map((f,i)=>[f.k,i]));
+let levels = FN.map(f=>f.def);
+try{ const s = JSON.parse(localStorage.getItem('nl-levels')||'null'); if(Array.isArray(s)&&s.length===FN.length) levels = s.map((v,i)=>Math.max(FN[i].min, Math.min(3, v|0))); }catch(e){}
+const saveLv = ()=>{ try{ localStorage.setItem('nl-levels', JSON.stringify(levels)); }catch(e){} };
+const L = k => levels[idx[k]];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- scenario state ---------- */
+let S;
+const CANDS = [
+  {name:'Елисей', score:92, note:'преподаёт английский, ищет логотип для своего проекта'},
+  {name:'Марина', score:81, note:'носитель языка, свободна по выходным'},
+  {name:'Тимур', score:74, note:'английский B2, ищет обложку для мастерской'}
+];
+function reset(){
+  S = {step:0, feed:[], log:[], h:0, a:0, u:0, partner:null, cands:[], signA:false, signB:false, text:'Хочу подтянуть английский', ended:false, nvA:120, nvP:0, learn:68, gotGift:false, gaveGift:false};
+  sys('Аня — дизайнер. Хочет подтянуть разговорный английский для работы с клиентами. Взамен готова подарить лепесток «Дизайн».');
+  render();
+}
+const STEP_KEYS = ['request','match','choose','draft','sign','remind','proof','precheck','confirm','trust','next'];
+function sys(t){ S.feed.push({who:'sys', body:t}); }
+function say(who, name, body, extra){ S.feed.push(Object.assign({who, name, body}, extra||{})); }
+function log(who, text, lvl){ S.log.push({who, text, lvl}); if(who==='ai') S.a++; else S.h++; }
+function go(n){ S.step = n; render(); }
+
+/* generic AI step: decides by level */
+function aiStep(fnKey, o){
+  const lv = L(fnKey), f = FN[idx[fnKey]];
+  if(lv===3){
+    return card('', `<h4>${esc(o.manualTitle)}</h4><p>ИИ здесь отключён — уровень «Только человек».</p>
+      <div class="btns"><button class="b" data-a="manual">${esc(o.manualBtn)}</button></div>`, {manual:()=>{ log('human', o.manualLog, lv); o.onManual(); }});
+  }
+  if(lv===2){
+    return card('ai', `<h4>${esc(o.title)}</h4><div class="proposal">${o.proposal}</div><p>ПИПП предлагает — решение за человеком.</p>
+      <div class="btns"><button class="b ai" data-a="ok">${esc(o.okBtn||'Принять')}</button><button class="b alt" data-a="no">${esc(o.noBtn||'Отклонить')}</button></div>`,
+      {ok:()=>{ log('ai', o.aiLog, lv); log('human', 'Принял предложение ИИ: '+o.short, lv); say('ai','ПИПП', o.result, {lvl:lv}); o.onAccept(); },
+       no:()=>{ log('ai', o.aiLog, lv); log('human', 'Отклонил предложение ИИ: '+o.short, lv); o.onManual(true); }});
+  }
+  // 0 or 1: executes on its own, after a short beat so the viewer sees it happen
+  const sid = String(S.step);
+  if(S.auto !== sid){
+    S.auto = sid;
+    log('ai', o.aiLog, lv);
+    const item = {who:'ai', name:'ПИПП', body:o.result, lvl:lv, undo: lv===1 ? ()=>{ item.cancel=true; S.u++; log('human','Отменил действие ИИ: '+o.short, lv); if(o.onUndo) o.onUndo(); render(); } : null};
+    const mine = S;
+    setTimeout(()=>{ if(S===mine && S.auto===sid){ S.feed.push(item); o.onAccept(); } }, 600);
+  }
+  return `<div class="msg sys">ПИПП выполняет сам: ${esc(o.short)}…</div>`;
+}
+let handlers = {};
+function card(kind, html, h){ handlers = h; return `<div class="card ${kind}">${html}</div>`; }
+
+function stepView(){
+  const k = typeof S.step==='number' ? STEP_KEYS[S.step] : S.step;
+  handlers = {};
+  if(S.ended) return card('', `<h4>Сценарий завершён</h4><p>${esc(S.endText)}</p><div class="btns"><button class="b neon" data-a="again">Сыграть снова</button><a class="b alt" href="#matrix" style="text-decoration:none;display:inline-block">Поменять уровни ИИ</a></div>`, {again:reset});
+  if(k==='request'){
+    const lv = L('content');
+    const better = 'Ищу 4 онлайн-урока разговорного английского до 30 ноября. Взамен — лепесток «Дизайн»: логотип или обложка.';
+    if(lv===1 && !S.reqAuto){ S.reqAuto = true; S.text = better; log('ai','Переписал текст запроса', lv);
+      const it = {who:'ai', name:'ПИПП', body:'Переписал запрос понятнее: «'+better+'»', lvl:lv}; it.undo = ()=>{ it.cancel=true; S.u++; S.text='Хочу подтянуть английский'; log('human','Отменил правку текста', lv); render(); }; S.feed.push(it); }
+    let extra = '';
+    if(lv===2 && !S.reqDecided) extra = `<div class="proposal">ПИПП предлагает текст: «${esc(better)}»</div><div class="btns" style="margin-bottom:10px"><button class="b ai" data-a="take">Взять текст ИИ</button><button class="b alt" data-a="keep">Оставить свой</button></div>`;
+    return card('', `<h4>Аня создаёт запрос-лепесток</h4>${extra}<p>Текст: «${esc(S.text)}»</p><div class="btns"><button class="b neon" data-a="pub" ${lv===2&&!S.reqDecided?'disabled':''}>Опубликовать запрос</button></div>`,
+      {take:()=>{ S.reqDecided=true; S.text=better; log('ai','Предложил текст запроса', lv); log('human','Принял текст ИИ', lv); render(); },
+       keep:()=>{ S.reqDecided=true; log('ai','Предложил текст запроса', lv); log('human','Оставил свой текст', lv); render(); },
+       pub:()=>{ log('human','Опубликовал запрос', 3); say('human','Аня', S.text); go(1); }});
+  }
+  if(k==='match'){
+    const list = CANDS.map(c=>`<b>${c.name}</b> — ${c.score}% · ${esc(c.note)}`).join('<br>');
+    return aiStep('match', {title:'ПИПП нашёл 3 совпадения в Оракуле', proposal:list, short:'подбор в Оракуле', aiLog:'Ранжировал 3 совпадения в Оракуле',
+      okBtn:'Показать подборку', noBtn:'Искать сам', result:'Подобрал в Оракуле: Елисей 92%, Марина 81%, Тимур 74%.',
+      manualTitle:'Аня ищет партнёра в каталоге', manualBtn:'Пролистать каталог', manualLog:'Нашла партнёра в каталоге вручную',
+      onAccept:()=>{ S.cands = CANDS.slice(); go(2); },
+      onUndo:()=>{ S.cands = CANDS.slice(2); },
+      onManual:(rej)=>{ S.cands = [CANDS[2]]; say('human','Аня', rej ? 'Отказалась от подборки и нашла в каталоге только Тимура.' : 'Пролистала каталог 15 минут, нашла Тимура.'); go(2); }});
+  }
+  if(k==='choose'){
+    const btns = S.cands.map((c,i)=>`<button class="cand" data-a="c${i}"><span>${c.name}<small>${esc(c.note)}</small></span><span class="score">${c.score}%</span></button>`).join('');
+    const h = {}; S.cands.forEach((c,i)=>h['c'+i]=()=>{ S.partner=c.name; log('human','Выбрала партнёра: '+c.name, 3); say('human','Аня','Предлагаю обмен: '+c.name); go(3); });
+    return card('', `<h4>Аня выбирает партнёра</h4><p>Выбор всегда за человеком — ИИ только ранжирует.</p><div style="display:grid;gap:8px">${btns}</div>`, h);
+  }
+  if(k==='draft'){
+    const P = S.partner;
+    const c = `<div class="contract"><b>Лепесток «Английский»</b><br>Даритель: ${P}<br>Получатель: Аня<br>Что: 4 онлайн-урока по 45 мин<br>Срок: до 30 ноября<br>Пруф: скриншот каждого урока<br>Перекрёстный возврат: Аня дарит лепесток «Дизайн» следующему игроку</div>`;
+    return aiStep('draft', {title:'ПИПП подготовил черновик договора', proposal:c, short:'черновик договора', aiLog:'Составил черновик договора',
+      okBtn:'Взять черновик', noBtn:'Заполнить вручную', result:'Черновик договора готов: 4 урока до 30 ноября, пруф — скриншоты.',
+      manualTitle:'Стороны заполняют договор вручную', manualBtn:'Заполнить форму договора', manualLog:'Заполнили договор вручную',
+      onAccept:()=>go(4), onManual:()=>{ say('human','Аня', 'Заполнила договор вручную: 4 урока, до 30 ноября.'); go(4); }});
+  }
+  if(k==='sign'){
+    const P = S.partner;
+    return card('', `<h4>Обе стороны подписывают</h4><p>Подписание — красная линия: ИИ не может нажать эту кнопку ни на одном уровне.</p>
+      <div class="btns"><button class="b neon" data-a="sa" ${S.signA?'disabled':''}>${S.signA?'Аня подписала':'Подписать за Аню'}</button><button class="b neon" data-a="sb" ${S.signB?'disabled':''}>${S.signB?P+' подписал':'Подписать за '+P}</button></div>`,
+      {sa:()=>{ S.signA=true; log('human','Аня подписала договор',3); say('human','Аня','Подписала договор.'); if(S.signB) go(5); else render(); },
+       sb:()=>{ S.signB=true; log('human',P+' подписал договор',3); say('human',P,'Подписал договор.'); if(S.signA) go(5); else render(); }});
+  }
+  if(k==='remind'){
+    return aiStep('remind', {title:'Напоминание об уроке', proposal:'Отправить Ане и '+S.partner+': «Урок 2 из 4 — завтра в 19:00»?', short:'напоминание', aiLog:'Отправил напоминание об уроке 2 из 4',
+      okBtn:'Отправить', noBtn:'Не надо', result:'Напомнил: урок 2 из 4 — завтра в 19:00.',
+      manualTitle:'Напоминания вручную', manualBtn:'Договориться в личке', manualLog:'Договорились о времени сами',
+      onAccept:()=>go(6), onManual:()=>{ say('human',S.partner,'Написал Ане в личку про время урока.'); go(6); }});
+  }
+  if(k==='proof'){
+    return card('', `<h4>${S.partner} проводит уроки и загружает пруф</h4><p>Правило пруфов: исполнение подтверждается фото или видео.</p><div class="btns"><button class="b neon" data-a="up">Загрузить 4 скриншота</button></div>`,
+      {up:()=>{ log('human',S.partner+' загрузил пруф: 4 скриншота',3); say('human',S.partner,'Загрузил пруф: 4 скриншота уроков (5, 12, 19, 26 ноября).'); go(7); }});
+  }
+  if(k==='precheck'){
+    if($('fraud').checked && !S.fraudDone){
+      S.fraudDone = true; log('ai','Поставил флаг «подозрение на накрутку»', L('fraud'));
+      say('ai','ПИПП','Флаг: Аня и '+S.partner+' обменялись 6 дарами за 2 дня. Начисление Нейро Веры приостановлено до решения модератора.', {lvl:L('fraud')});
+      S.step = 'fraud'; return stepView2('fraud');
+    }
+    return aiStep('precheck', {title:'Предпроверка пруфа', proposal:'4 файла, даты 5/12/19/26 ноября совпадают с договором, дублей не найдено.', short:'предпроверка пруфа', aiLog:'Проверил пруф: 4 из 4 совпадают',
+      okBtn:'Принять проверку', noBtn:'Проверю сам', result:'Пруф в порядке: 4 из 4 совпадают с договором.',
+      manualTitle:'Аня проверяет пруф сама', manualBtn:'Открыть 4 скриншота', manualLog:'Проверила пруф вручную',
+      onAccept:()=>go(8), onManual:()=>{ say('human','Аня','Пересмотрела скриншоты сама.'); go(8); }});
+  }
+  if(k==='confirm'){
+    return card('', `<h4>Аня подтверждает получение дара</h4><p>Итог решает получатель, даже если ИИ всё проверил.</p>
+      <div class="btns"><button class="b neon" data-a="yes">Подтвердить</button><button class="b alt" data-a="no">Открыть спор</button></div>`,
+      {yes:()=>{ log('human','Аня подтвердила исполнение',3); say('human','Аня','Подтверждаю: все 4 урока были.'); go(9); },
+       no:()=>{ log('human','Аня открыла спор',3); say('human','Аня','Открываю спор: последний урок был 20 минут вместо 45.'); S.step='dispute'; render(); }});
+  }
+  if(k==='trust'){
+    const P = S.partner;
+    return aiStep('trust', {title:'Начисление Нейро Веры', proposal:P+': +40 (исходящий дар). Аня: +10 (входящий дар, закрытый договор).', short:'начисление Нейро Веры', aiLog:'Начислил Нейро Веру по формуле',
+      okBtn:'Начислить', noBtn:'Отложить', result:'Нейро Вера: '+P+' +40, Аня +10. Область «Обучение» у Ани: 68% → 74%.',
+      manualTitle:'Команда начисляет вручную', manualBtn:'Начислить по таблице', manualLog:'Начислили Нейро Веру вручную',
+      onAccept:()=>{ S.nvA+=10; S.learn=74; S.gotGift=true; go(10); },
+      onUndo:()=>{ S.nvA-=10; S.learn=68; },
+      onManual:(rej)=>{ if(rej){ say('sys','', 'Начисление отложено.'); S.gotGift=true; } else { S.nvA+=10; S.learn=74; S.gotGift=true; say('human','Команда','Начислили по таблице: '+P+' +40, Аня +10.'); } go(10); }});
+  }
+  if(k==='next'){
+    return aiStep('next', {title:'Передать дар дальше', proposal:'Тимур ищет обложку для мастерской. Подарить ему лепесток «Дизайн»?', short:'следующий дар', aiLog:'Предложил, кому передать дар дальше',
+      okBtn:'Подарить Тимуру', noBtn:'Позже', result:'Аня подтвердила — предложение ушло Тимуру.',
+      manualTitle:'Аня сама выбирает, кому подарить', manualBtn:'Выбрать в каталоге', manualLog:'Выбрала получателя сама',
+      onAccept:()=>{ S.gaveGift=true; finish('Цикл замкнулся: Аня получила 4 урока и передала лепесток «Дизайн» дальше — перекрёстный возврат.'); },
+      onManual:(rej)=>{ if(!rej){ S.gaveGift=true; say('human','Аня','Нашла в каталоге Тимура и подарила ему лепесток «Дизайн».'); finish('Цикл замкнулся, но без подсказки ИИ Ане пришлось искать получателя самой.'); } else finish('Аня получила дар, но передачу дальше отложила — это и есть метрика «перекрёстный возврат».'); }});
+  }
+  return stepView2(k);
+}
+function stepView2(k){
+  if(k==='dispute'){
+    const P = S.partner;
+    return card('mod', `<h4>Арбитр решает спор</h4><div class="proposal">ПИПП собрал хронологию (без рекомендации):<ul><li>Договор: 4 урока по 45 мин</li><li>Пруф: 4 скриншота, последний — 20 мин звонка</li><li>${P}: «урок прервался из-за связи»</li></ul></div><p>Решение о чужой репутации принимает только человек.</p>
+      <div class="btns"><button class="b" data-a="ok">Исполнено, с замечанием</button><button class="b alt" data-a="no">Не исполнено</button></div>`,
+      {ok:()=>{ S.a++; S.log.push({who:'ai',text:'Собрал хронологию спора',lvl:3}); log('mod','Арбитр: исполнено, с замечанием',3); say('mod','Модератор','Договор считается исполненным. '+P+' проводит дополнительные 25 минут.'); go(9); },
+       no:()=>{ S.a++; S.log.push({who:'ai',text:'Собрал хронологию спора',lvl:3}); log('mod','Арбитр: не исполнено',3); say('mod','Модератор','Договор не исполнен. Нейро Вера не начисляется.'); finish('Спор решил человек-арбитр. Нейро Вера не начислена.'); }});
+  }
+  if(k==='fraud'){
+    return card('mod', `<h4>Модератор проверяет флаг</h4><p>ИИ нашёл подозрительную схему, но наказать или снять флаг может только модератор.</p>
+      <div class="btns"><button class="b" data-a="clear">Снять флаг</button><button class="b alt" data-a="freeze">Заморозить начисление</button></div>`,
+      {clear:()=>{ log('mod','Модератор снял флаг',3); say('mod','Модератор','Проверил: это разные уроки и разные заказы дизайна. Флаг снят.'); S.step=8; render(); },
+       freeze:()=>{ log('mod','Модератор заморозил начисление',3); say('mod','Модератор','Начисление заморожено до проверки.'); finish('Модератор заморозил начисление. Подписанные договоры остались в силе.'); }});
+  }
+  return '';
+}
+function finish(t){ S.ended = true; S.endText = t; render(); }
+
+function render(){
+  // steps bar
+  const n = typeof S.step==='number' ? S.step : (S.step==='dispute'||S.step==='fraud' ? 8 : 0);
+  $('steps').innerHTML = STEP_KEYS.map((_,i)=>`<i class="${S.ended||i<n?'done':(i===n?'cur':'')}"></i>`).join('');
+  $('stepLabel').textContent = S.ended ? 'готово' : `шаг ${n+1} из 11`;
+  // current card first (may push feed items)
+  const cur = stepView();
+  // feed
+  const feed = $('feed');
+  feed.innerHTML = S.feed.map((m,i)=>{
+    if(m.who==='sys') return `<div class="msg sys">${esc(m.body)}</div>`;
+    const chip = m.who==='ai' ? `<span class="chip a">ИИ · ${esc(LVs[m.lvl])}</span>` : m.who==='mod' ? '<span class="chip m">Модератор</span>' : '<span class="chip h">Человек</span>';
+    const undo = m.undo && !m.cancel ? `<div style="margin-top:4px"><button class="undo" data-u="${i}">Отменить</button></div>` : '';
+    const cancel = m.cancel ? '<div style="font-size:12px;margin-top:2px">Отменено человеком</div>' : '';
+    return `<div class="msg ${m.who}${m.cancel?' cancel':''}"><div class="who"><span class="name">${esc(m.name)}</span>${chip}</div><div class="body">${esc(m.body)}</div>${undo}${cancel}</div>`;
+  }).join('') + (cur||'');
+  feed.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{ const f = handlers[b.dataset.a]; if(f) f(); }));
+  feed.querySelectorAll('[data-u]').forEach(b=>b.addEventListener('click',()=>{ const m = S.feed[+b.dataset.u]; if(m&&m.undo) m.undo(); }));
+  feed.scrollTop = feed.scrollHeight;
+  // counters + log
+  $('cH').textContent = S.h; $('cA').textContent = S.a; $('cU').textContent = S.u;
+  $('log').innerHTML = S.log.length ? S.log.map((e,i)=>{
+    const chip = e.who==='ai' ? '<span class="chip a">ИИ</span>' : e.who==='mod' ? '<span class="chip m">Модератор</span>' : '<span class="chip h">Человек</span>';
+    return `<li><span class="n">${String(i+1).padStart(2,'0')}</span><span>${chip}</span><span>${esc(e.text)}<em>${esc(LV[e.lvl])}</em></span></li>`;
+  }).join('') : '<li class="empty">Пока пусто — начните сценарий в телефоне слева.</li>';
+  const lg = $('log'); lg.scrollTop = lg.scrollHeight;
+  // why
+  const WHY = {request:'content', match:'match', choose:'match', draft:'draft', sign:'commit', remind:'remind', proof:'precheck', precheck:'precheck', confirm:'precheck', trust:'trust', next:'next', dispute:'dispute', fraud:'fraud'};
+  const key = S.ended ? null : (typeof S.step==='number' ? STEP_KEYS[S.step] : S.step);
+  if(key){ const f = FN[idx[WHY[key]]]; const lv = L(f.k);
+    $('why').innerHTML = `<div class="eyebrow">Сейчас действует правило</div><div class="t">${esc(f.n)} — ${esc(LV[lv])}</div><p>ИИ: ${esc(f.ai)}. Человек: ${esc(f.h)}. ${esc(f.r)}</p>`;
+  } else $('why').innerHTML = `<div class="eyebrow">Итог</div><div class="t">Люди приняли ${S.h} решений, ИИ сделал ${S.a} действий</div><p>Поменяйте уровни в матрице и пройдите сценарий снова — увидите, где пропадает ручная работа, а где остаются красные линии.</p>`;
+  renderFlower();
+}
+
+/* ---------- matrix ---------- */
+const PRE = {balanced:FN.map(f=>f.def), cautious:FN.map(f=>f.c), bold:FN.map(f=>f.min)};
+function renderMatrix(){
+  const cnt=[0,0,0,0]; levels.forEach(v=>cnt[v]++);
+  $('bar').innerHTML = cnt.map((c,i)=>`<div class="l${i}" style="flex-grow:${c}" title="${LV[i]}: ${c}">${c||''}</div>`).join('');
+  $('mxBody').innerHTML = FN.map((f,i)=>{
+    const seg = [0,1,2,3].map(v=>`<button type="button" class="v${v}" data-f="${i}" data-v="${v}" aria-pressed="${levels[i]===v}" ${v<f.min?'disabled title="Недоступно: '+esc(f.r)+'"':''}>${LVs[v]}</button>`).join('');
+    return `<tr><td class="fn"><b>${esc(f.n)}</b><small>ИИ: ${esc(f.ai)} · Человек: ${esc(f.h)}</small></td><td><div class="seg" role="group" aria-label="${esc(f.n)}">${seg}</div>${f.min===3?'<div class="lock" style="margin-top:4px">красная линия</div>':''}</td><td class="reason">${esc(f.r)}</td></tr>`;
+  }).join('');
+  $('mxBody').querySelectorAll('button[data-f]').forEach(b=>b.addEventListener('click',()=>{ levels[+b.dataset.f]=+b.dataset.v; saveLv(); renderMatrix(); }));
+  const p = Object.keys(PRE).find(k=>PRE[k].every((v,i)=>v===levels[i]));
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.p===p));
+}
+document.querySelectorAll('#presets button').forEach(b=>b.addEventListener('click',()=>{ levels = PRE[b.dataset.p].slice(); saveLv(); renderMatrix(); }));
+
+/* ---------- flower ---------- */
+let petals = [['Фокус',86],['Энергия',72],['Обучение',68],['Коммуникации',74],['Творчество',81],['Финансы',63],['Здоровье',79],['Миссия',90]];
+let recalcState = null;
+function renderFlower(){
+  if(S){ petals[2][1] = recalcState==='applied' ? Math.max(S.learn, 76) : S.learn; $('nvAnya').textContent = S.nvA; }
+  const cx=260, cy=260, svg=$('flowerSvg'); let out='';
+  out += `<circle cx="${cx}" cy="${cy}" r="200" fill="none" stroke="var(--line)" stroke-dasharray="3 5"/><circle cx="${cx}" cy="${cy}" r="120" fill="none" stroke="var(--line)" stroke-dasharray="3 5"/>`;
+  petals.forEach((p,i)=>{
+    const a = i*45, len = 60 + p[1]*1.4, w = 34;
+    const hot = i===2 && S && S.learn>68;
+    out += `<g transform="rotate(${a} ${cx} ${cy})"><path d="M${cx} ${cy} C ${cx-w} ${cy-len*0.35}, ${cx-w*0.7} ${cy-len*0.85}, ${cx} ${cy-len} C ${cx+w*0.7} ${cy-len*0.85}, ${cx+w} ${cy-len*0.35}, ${cx} ${cy} Z" fill="var(--neon)" fill-opacity="${hot?0.32:0.12+p[1]/700}" stroke="var(--neon)" stroke-width="${hot?2.2:1.3}"/></g>`;
+    const rad = (a-90)*Math.PI/180, lr = 60 + p[1]*1.4 + 26;
+    const tx = cx + Math.cos(rad)*Math.min(lr, 232), ty = cy + Math.sin(rad)*Math.min(lr, 232);
+    out += `<text x="${tx.toFixed(1)}" y="${(ty-2).toFixed(1)}" text-anchor="middle" font-family="Manrope, system-ui, sans-serif" font-size="13" font-weight="600" fill="var(--ink)">${p[0]}</text><text x="${tx.toFixed(1)}" y="${(ty+14).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="var(--muted)">${p[1]}%</text>`;
+  });
+  out += `<circle cx="${cx}" cy="${cy}" r="46" fill="var(--ink)"/><text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="18" font-weight="700" fill="var(--paper)">Аня</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="var(--paper)">НОВИЧОК</text>`;
+  svg.innerHTML = out;
+  $('fn3level').textContent = LV[L('score')];
+  const P = S && S.partner ? S.partner : 'Елисей';
+  $('giftsIn').innerHTML = (S && S.gotGift) ? `<li>4 урока английского<span>даритель: ${esc(P)}</span></li>` : '<li><span>Пока нет — пройдите сценарий</span></li>';
+  $('giftsOut').innerHTML = (S && S.gaveGift) ? '<li>Лепесток «Дизайн»<span>Тимуру</span></li>' : '<li><span>Пока нет</span></li>';
+}
+$('recalc').addEventListener('click',()=>{
+  const lv = L('score'), o = $('recalcOut');
+  if(lv===3){ o.innerHTML = '<div class="toast">ИИ отключён: оценки Аня выставляет себе сама.</div>'; return; }
+  if(lv===2){ o.innerHTML = '<div class="toast">ПИПП предлагает: «Обучение» → 76% (3 урока за неделю). <div class="btns" style="margin-top:8px"><button class="b ai" id="rcOk" type="button">Принять</button><button class="b alt" id="rcNo" type="button">Оставить</button></div></div>';
+    $('rcOk').onclick=()=>{ recalcState='applied'; o.innerHTML='<div class="toast">Принято человеком.</div>'; renderFlower(); };
+    $('rcNo').onclick=()=>{ o.innerHTML='<div class="toast">Оценка осталась прежней.</div>'; }; return; }
+  recalcState='applied'; renderFlower();
+  o.innerHTML = lv===1 ? '<div class="toast">ИИ пересчитал «Обучение» → 76%. <button class="undo" id="rcUndo" type="button">Отменить</button></div>' : '<div class="toast">ИИ пересчитал «Обучение» → 76% автоматически.</div>';
+  const u = $('rcUndo'); if(u) u.onclick=()=>{ recalcState=null; o.innerHTML='<div class="toast">Отменено человеком.</div>'; renderFlower(); };
+});
+
+/* ---------- routing ---------- */
+const VIEWS = ['scenario','matrix','flower'];
+function route(){
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'scenario';
+  VIEWS.forEach(x=>{ $('v-'+x).hidden = x!==v; });
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current', a.dataset.view===v ? 'page' : 'false'));
+  if(v==='matrix') renderMatrix();
+  if(v==='flower') renderFlower();
+}
+window.addEventListener('hashchange', route);
+$('restart').addEventListener('click', reset);
+$('fraud').addEventListener('change', ()=>{});
+reset(); route();
+})();
+</script>
+
+</body></html>
